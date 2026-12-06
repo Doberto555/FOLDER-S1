@@ -91,12 +91,6 @@
         <div class="error">Nimewo a pa gen bon kantite chif pou peyi ou chwazi a.</div>
       </div>
 
-      <div class="field" id="emailField">
-        <label for="email">Imèl</label>
-        <input type="email" id="email" placeholder="egzanp@gmail.com" autocomplete="email" />
-        <div class="error">Tanpri antre yon imèl ki valab.</div>
-      </div>
-
       <button type="submit" class="btn btn-primary" id="submitBtn">Enskri m kounye a</button>
     </form>
   </div>
@@ -105,7 +99,7 @@
   <div class="panel mt-24" id="welcomeCard" style="max-width:560px;margin:20px auto 0;display:none;text-align:center;">
     <div class="icon-box" id="welcomeIcon" style="font-size:40px;color:var(--gold);margin-bottom:6px;justify-content:center;"></div>
     <h2 id="welcomeTitle" style="font-size:22px;margin-bottom:6px;">Byenveni!</h2>
-    <p class="sub" style="margin-bottom:22px;">Ou enskri avèk siksè. Nou voye yon imèl konfimasyon ba ou. Kounye a, ede n rive 500K views pi vit — envite zanmi ou yo!</p>
+    <p class="sub" style="margin-bottom:22px;">Ou enskri avèk siksè. Kounye a, ede n rive 500K views pi vit — envite zanmi ou yo!</p>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
       <a href="#" id="whatsappShareBtn" target="_blank" class="btn btn-primary" style="background:linear-gradient(100deg,#25D366,#128C7E);width:auto;box-shadow:0 10px 30px rgba(37,211,102,0.35);">
         <span class="icon-inline" id="chatIcon1"></span> Pataje sou WhatsApp
@@ -204,7 +198,6 @@
 
     const name = document.getElementById('name').value.trim();
     const phoneRaw = document.getElementById('phone').value.trim().replace(/\D/g, '');
-    const email = document.getElementById('email').value.trim();
     const country = findCountryByCode(countrySelect.value);
     const gender = document.getElementById('gender').value;
 
@@ -216,10 +209,6 @@
     const phoneOk = isValidLocalNumber(country, phoneRaw);
     setFieldError('phoneField', !phoneOk);
     if (!phoneOk) hasError = true;
-
-    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    setFieldError('emailField', !emailOk);
-    if (!emailOk) hasError = true;
 
     if (hasError) {
       showAlert('error', 'Tanpri korije chan ki make an wouj yo.', 'warning');
@@ -235,7 +224,6 @@
       name,
       gender,
       phone: fullPhone,
-      email,
       country_code: country.code,
     });
 
@@ -263,7 +251,7 @@
     form.reset();
     countrySelect.value = "509";
     updateHint();
-    showAlert('success', 'Ou enskri! Verifye imèl ou pou konfimasyon an.', 'check');
+    showAlert('success', 'Ou enskri avèk siksè!', 'check');
     loadHomeStats();
   });
 
