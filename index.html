@@ -42,13 +42,13 @@
     </div>
     <div class="joker-card-wrap">
       <div class="joker-card">
-        <div class="corner">J♠</div>
+        <div class="corner">S1</div>
         <div class="center-icon" id="cardIcon"></div>
         <div class="stat">
-          <div class="num">500K</div>
-          <div class="lbl">Views Target</div>
+          <div class="num">S1</div>
+          <div class="lbl">Kominote Statut</div>
         </div>
-        <div class="corner bottom">J♠</div>
+        <div class="corner bottom">S1</div>
       </div>
     </div>
   </div>
@@ -142,7 +142,7 @@
   document.getElementById('chatIcon1').innerHTML = ICONS.chat;
   document.getElementById('chatIcon2').innerHTML = ICONS.chat;
   document.getElementById('lockIcon').innerHTML = ICONS.lock;
-  document.getElementById('eyebrowTag').innerHTML = `<span class="icon-inline">${ICONS.flame}</span> 500,000 VIEWS AP TANN OU`;
+  document.getElementById('eyebrowTag').innerHTML = `<span class="icon-inline">${ICONS.flame}</span> S1 AP TANN OU`;
 
   const countrySelect = document.getElementById('countryCode');
   const phoneHint = document.getElementById('phoneHint');
@@ -152,7 +152,7 @@
   COUNTRIES.forEach((c) => {
     const opt = document.createElement('option');
     opt.value = c.code;
-    opt.textContent = `${c.iso} +${c.code} · ${c.name}`;
+    opt.textContent = `${c.iso} +${c.code}`; opt.title = c.name;
     countrySelect.appendChild(opt);
   });
   countrySelect.value = "509";
