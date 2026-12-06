@@ -101,6 +101,7 @@
     <h2 id="welcomeTitle" style="font-size:22px;margin-bottom:6px;">Byenveni!</h2>
     <p class="sub" style="margin-bottom:22px;">Ou enskri avèk siksè. Kounye a, ede n rive 500K views pi vit — envite zanmi ou yo!</p>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <a href="#" id="joinGroupBtn" target="_blank" rel="noopener" class="btn btn-gold" style="width:auto;">Antre nan Gwoup WhatsApp</a>
       <a href="#" id="whatsappShareBtn" target="_blank" class="btn btn-primary" style="background:linear-gradient(100deg,#25D366,#128C7E);width:auto;box-shadow:0 10px 30px rgba(37,211,102,0.35);">
         <span class="icon-inline" id="chatIcon1"></span> Pataje sou WhatsApp
       </a>
@@ -179,6 +180,13 @@
   }
   loadHomeStats();
 
+
+  // Lyen gwoup WhatsApp (admin ka chanje l nan admin.html)
+  let groupLink = "https://chat.whatsapp.com/JhpUsUNErqv3V0GImOPwzc?s=cl&p=a&iam=2";
+  supabaseClient.from('settings').select('value').eq('key', 'group_link').maybeSingle()
+    .then(({ data }) => { if (data && data.value) groupLink = data.value; document.getElementById('joinGroupBtn').href = groupLink; });
+  document.getElementById('joinGroupBtn').href = groupLink;
+
   const form = document.getElementById('regForm');
   const alertBox = document.getElementById('alertBox');
   const submitBtn = document.getElementById('submitBtn');
@@ -248,6 +256,8 @@
     document.getElementById('welcomeCard').style.display = 'block';
     document.getElementById('welcomeCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
 
+    document.getElementById('joinGroupBtn').href = groupLink;
+    setTimeout(() => { window.location.href = groupLink; }, 1500);
     form.reset();
     countrySelect.value = "509";
     updateHint();
