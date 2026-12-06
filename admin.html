@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — S1</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .roster-row .phone-full{display:inline!important}.roster-row{flex-wrap:wrap}
+  .act{border:0;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px;margin-left:6px}
+  .act.del{background:#3a1218;color:#ff6b7a}.act.edit{background:#1d2740;color:#9db8ff}
+  .add-grid{display:grid;grid-template-columns:1fr 130px 1fr auto;gap:10px;align-items:end}
+  @media(max-width:700px){.add-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="index.html" class="brand"><span class="joker-mark" id="brandMark"></span> S1</a>
+  <div class="nav-links">
+    <a href="index.html">Enskri</a><a href="list.html">Lis Manm</a><a href="admin.html" class="active">Admin</a>
+  </div>
+</div>
+<div class="page">
+
+  <div id="lockScreen" class="lock-shell">
+    <div class="panel" style="text-align:center;">
+      <h2 style="margin-bottom:6px;">Zòn Admin</h2>
+      <div id="loginAlert" class="alert alert-error"></div>
+      <form id="loginForm" style="text-align:left;">
+        <div class="field"><label for="adminEmail">Imèl Admin</label><input type="email" id="adminEmail" autocomplete="username"></div>
+        <div class="field"><label for="adminPass">Modpas</label><input type="password" id="adminPass" autocomplete="current-password"></div>
+        <button type="submit" class="btn btn-primary" id="loginBtn">Konekte</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="dashboard" style="display:none;">
+    <div class="section-head">
+      <div><h2>Dashboard Admin</h2><div class="sub">Sèl ou ka wè nimewo yo, ajoute, chanje ak efase.</div></div>
+      <button class="btn btn-outline" id="logoutBtn">Dekonekte</button>
+    </div>
+    <div class="list-stats">
+      <div class="stat-chip"><div class="n" id="adminTotal">—</div><div class="l">Total</div></div>
+      <div class="stat-chip"><div class="n" id="adminToday">—</div><div class="l">Jodi a</div></div>
+    </div>
+
+    <!-- AJOUTE (admin sèlman) -->
+    <div class="panel" style="margin-bottom:20px;">
+      <strong>➕ Ajoute yon kontak</strong>
+      <div id="addAlert" class="alert" style="margin-top:10px;"></div>
+      <div class="add-grid" style="margin-top:10px;">
+        <div class="field"><label>Non</label><input type="text" id="addName" placeholder="Jackson"></div>
+        <div class="field"><label>Sèks</label>
+          <select id="addGender"><option value="M">Gason 👹😈</option><option value="F">Fi 💖🌸</option></select></div>
+        <div class="field"><label>Nimewo (+kod peyi)</label><input type="tel" id="addPhone" placeholder="+50944380442"></div>
+        <button class="btn btn-gold" id="addBtn" style="width:auto;">Ajoute</button>
+      </div>
+    </div>
+
+    <div class="panel" style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;">
+      <div><strong>Telechaje kontak yo (.vcf)</strong></div>
+      <button class="btn btn-gold" id="downloadVcfBtn">Telechaje VCF</button>
+    </div>
+
+    <div class="mt-24" id="adminRosterWrap"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="countries.js"></script>
+<script src="icons.js"></script>
+<script src="supabase-client.js"></script>
+<script>
+  document.getElementById('brandMark').innerHTML = ICONS.joker;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const initials = (n) => n.trim().split(/\s+/).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+  let allRows = [];
+
+  async function checkSession() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (session) showDashboard();
+  }
+
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('loginBtn').disabled = true;
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email: $('adminEmail').value.trim(), password: $('adminPass').value });
+    $('loginBtn').disabled = false;
+    if (error) { $('loginAlert').className = 'alert alert-error show'; $('loginAlert').textContent = 'Imèl oswa modpas pa kòrèk.'; return; }
+    showDashboard();
+  });
+
+  $('logoutBtn').addEventListener('click', async () => { await supabaseClient.auth.signOut(); location.reload(); });
+
+  function showDashboard() {
+    $('lockScreen').style.display = 'none';
+    $('dashboard').style.display = 'block';
+    loadFullRoster();
+  }
+
+  async function loadFullRoster() {
+    const wrap = $('adminRosterWrap');
+    const { data, error } = await supabaseClient.from('registrations')
+      .select('id, name, gender, phone, created_at').order('created_at', { ascending: false }).limit(MAX_CONTACTS);
+    if (error) { wrap.innerHTML = '<div class="empty-state">Nou pa t kapab chaje lis la.</div>'; console.error(error); return; }
+    allRows = data;
+    $('adminTotal').textContent = data.length.toLocaleString('fr-FR');
+    const today = new Date().toDateString();
+    $('adminToday').textContent = data.filter(r => new Date(r.created_at).toDateString() === today).length;
+
+    wrap.innerHTML = '<div class="roster">' + data.map((r, i) => `
+      <div class="roster-row">
+        <span class="idx">${i + 1}</span>
+        <span class="avatar">${esc(initials(r.name))}</span>
+        <span class="name">${esc(withPrefix(r.name, r.gender))}</span>
+        <span class="phone-full">${esc(r.phone)}</span>
+        <span>
+          <button class="act edit" data-edit="${r.id}">✏️ chanje</button>
+          <button class="act del" data-del="${r.id}">🗑 suprime</button>
+        </span>
+      </div>`).join('') + '</div>';
+  }
+
+  // Efase / chanje (delegasyon evènman)
+  $('adminRosterWrap').addEventListener('click', async (e) => {
+    const delId = e.target.dataset.del, editId = e.target.dataset.edit;
+    if (delId) {
+      const r = allRows.find(x => x.id === delId);
+      if (!confirm(`Suprime ${r.name} (${r.phone}) ?`)) return;
+      const { error } = await supabaseClient.from('registrations').delete().eq('id', delId);
+      if (error) return alert('Erè: ' + error.message);
+      loadFullRoster();
+    }
+    if (editId) {
+      const r = allRows.find(x => x.id === editId);
+      const name = prompt('Non:', r.name); if (name === null) return;
+      const phone = prompt('Nimewo:', r.phone); if (phone === null) return;
+      const g = prompt('Sèks (M = gason, F = fi):', r.gender); if (g === null) return;
+      const gender = g.trim().toUpperCase() === 'F' ? 'F' : 'M';
+      const { error } = await supabaseClient.from('registrations')
+        .update({ name: name.trim(), phone: phone.replace(/[^\d+]/g, ''), gender }).eq('id', editId);
+      if (error) return alert('Erè: ' + error.message);
+      loadFullRoster();
+    }
+  });
+
+  // Ajoute (admin sèlman)
+  $('addBtn').addEventListener('click', async () => {
+    const name = $('addName').value.trim();
+    const phone = $('addPhone').value.replace(/[^\d+]/g, '');
+    const box = $('addAlert');
+    if (name.length < 2 || !/^\+\d{7,15}$/.test(phone)) {
+      box.className = 'alert alert-error show'; box.textContent = 'Non oswa nimewo pa valab (egzanp +50944380442).'; return;
+    }
+    const { error } = await supabaseClient.from('registrations').insert({ name, gender: $('addGender').value, phone });
+    if (error) { box.className = 'alert alert-error show'; box.textContent = error.code === '23505' ? 'Nimewo sa a deja la.' : error.message; return; }
+    box.className = 'alert'; $('addName').value = ''; $('addPhone').value = '';
+    loadFullRoster();
+  });
+
+  $('downloadVcfBtn').addEventListener('click', () => {
+    if (allRows.length) downloadVCF(allRows, `s1-${new Date().toISOString().slice(0,10)}.vcf`);
+  });
+
+  checkSession();
+</script>
+</body>
+</html>
